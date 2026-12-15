@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated player progression and cloud career backup (contains PII email).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "totalXp": { "type": "number" },
+        "level": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "totalPlayTimeSec": { "type": "number" },
+        "totalRuns": { "type": "number" },
+        "bestTimeSec": { "type": "number" },
+        "bestKills": { "type": "number" },
+        "bestLevel": { "type": "number" },
+        "bestBosses": { "type": "number" },
+        "selectedTesseractColor": { "type": "string", "maxLength": 40 },
+        "selectedTesseractMaterial": { "type": "string", "maxLength": 40 },
+        "selectedEnergyColor": { "type": "string", "maxLength": 40 },
+        "selectedArena": { "type": "string", "maxLength": 40 },
+        "arenaBest": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "totalXp",
+        "level",
+        "totalKills",
+        "totalPlayTimeSec",
+        "totalRuns",
+        "bestTimeSec",
+        "bestKills",
+        "bestLevel",
+        "bestBosses",
+        "selectedTesseractColor",
+        "selectedTesseractMaterial",
+        "selectedEnergyColor",
+        "selectedArena",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public zero-PII 4D global leaderboard document sorted by kills, play time, runs, best run, or XP.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tesseractColorId": { "type": "string", "maxLength": 40 },
+        "energyColorId": { "type": "string", "maxLength": 40 },
+        "accountLevel": { "type": "number" },
+        "totalXp": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "totalPlayTimeSec": { "type": "number" },
+        "totalRuns": { "type": "number" },
+        "bestTimeSec": { "type": "number" },
+        "bestKills": { "type": "number" },
+        "bestLevel": { "type": "number" },
+        "bestBosses": { "type": "number" },
+        "arenaBest": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "tesseractColorId",
+        "energyColorId",
+        "accountLevel",
+        "totalXp",
+        "totalKills",
+        "totalPlayTimeSec",
+        "totalRuns",
+        "bestTimeSec",
+        "bestKills",
+        "bestLevel",
+        "bestBosses",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "V2MultiplayerRoom": {
+      "title": "V2MultiplayerRoom",
+      "description": "Lightweight V2 6-digit co-op lobby (up to 9 players, public/private) paired with TurboWarp cloud variables real-time transport.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[0-9]{6}$" },
+        "hostUid": { "type": "string", "maxLength": 128 },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "arenaId": { "type": "string", "maxLength": 40 },
+        "dimensionWord": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["open", "in_game", "closed"] },
+        "playerCount": { "type": "number" },
+        "maxPlayers": { "type": "number" },
+        "seed": { "type": "number" },
+        "twChannelId": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "hostUid",
+        "hostName",
+        "visibility",
+        "arenaId",
+        "dimensionWord",
+        "status",
+        "playerCount",
+        "maxPlayers",
+        "seed",
+        "twChannelId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "V2RoomMember": {
+      "title": "V2RoomMember",
+      "description": "Co-op squad slot and chosen pseudo for a player inside a V2 room (max 9 players).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[0-9]{6}$" },
+        "pseudo": { "type": "string", "minLength": 2, "maxLength": 18 },
+        "slot": { "type": "number" },
+        "tesseractColorId": { "type": "string", "maxLength": 40 },
+        "energyColorId": { "type": "string", "maxLength": 40 },
+        "ready": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "roomId",
+        "pseudo",
+        "slot",
+        "tesseractColorId",
+        "energyColorId",
+        "ready",
+        "joinedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users_v3/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user progression & PII document accessible exclusively by its owner (Exponential Curve v3 reset)."
+    },
+    "/leaderboard_v3/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public zero-PII global leaderboard records bounded per query (Exponential Curve v3 reset)."
+    },
+    "/users_v2/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Legacy v2 private user progression & PII document accessible exclusively by its owner."
+    },
+    "/leaderboard_v2/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Legacy v2 public zero-PII global leaderboard records bounded per query."
+    },
+    "/rooms_v2/{roomId}": {
+      "schema": { "$ref": "#/entities/V2MultiplayerRoom" },
+      "description": "V2 6-digit co-op rooms (public/private, up to 9 players) synced via TurboWarp cloud relay."
+    },
+    "/rooms_v2/{roomId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/V2RoomMember" },
+      "description": "Squad member slot, pseudo, and visual palette inside a V2 co-op room."
+    }
+  }
+}

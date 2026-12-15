@@ -1,0 +1,359 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAuthenticatedAccount() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 3;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function isValidRoomCode(roomId) {
+      return roomId is string && roomId.size() == 6 && roomId.matches('^[0-9]{6}$');
+    }
+
+    function isNonNegNumber(val, maxVal) {
+      return (val is int || val is float) && val >= 0 && val <= maxVal;
+    }
+
+    function isValidArenaStat(stat) {
+      return stat is map
+        && stat.keys().hasAll(['bestKills', 'bestTimeSec', 'bestBosses', 'bestLevel'])
+        && stat.keys().hasOnly(['bestKills', 'bestTimeSec', 'bestBosses', 'bestLevel'])
+        && isNonNegNumber(stat.bestKills, 10000000)
+        && isNonNegNumber(stat.bestTimeSec, 86400)
+        && isNonNegNumber(stat.bestBosses, 10000)
+        && isNonNegNumber(stat.bestLevel, 1000);
+    }
+
+    function isValidArenaBest(ab) {
+      return ab is map
+        && ab.keys().hasOnly(['base', 'fog_desert', 'columns_zone', 'abyss', 'colossal_island'])
+        && (!('base' in ab) || isValidArenaStat(ab.base))
+        && (!('fog_desert' in ab) || isValidArenaStat(ab.fog_desert))
+        && (!('columns_zone' in ab) || isValidArenaStat(ab.columns_zone))
+        && (!('abyss' in ab) || isValidArenaStat(ab.abyss))
+        && (!('colossal_island' in ab) || isValidArenaStat(ab.colossal_island));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'totalXp', 'level',
+        'totalKills', 'totalPlayTimeSec', 'totalRuns',
+        'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+        'selectedTesseractColor', 'selectedTesseractMaterial',
+        'selectedEnergyColor', 'selectedArena',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'totalXp', 'level',
+        'totalKills', 'totalPlayTimeSec', 'totalRuns',
+        'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+        'selectedTesseractColor', 'selectedTesseractMaterial',
+        'selectedEnergyColor', 'selectedArena', 'arenaBest',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+      isNonNegNumber(data.totalXp, 10000000000) &&
+      isNonNegNumber(data.level, 100) && data.level >= 1 &&
+      isNonNegNumber(data.totalKills, 1000000000) &&
+      isNonNegNumber(data.totalPlayTimeSec, 1000000000) &&
+      isNonNegNumber(data.totalRuns, 10000000) &&
+      isNonNegNumber(data.bestTimeSec, 86400) &&
+      isNonNegNumber(data.bestKills, 10000000) &&
+      isNonNegNumber(data.bestLevel, 1000) &&
+      isNonNegNumber(data.bestBosses, 10000) &&
+      data.selectedTesseractColor is string && data.selectedTesseractColor.size() >= 1 && data.selectedTesseractColor.size() <= 40 &&
+      data.selectedTesseractMaterial is string && data.selectedTesseractMaterial.size() >= 1 && data.selectedTesseractMaterial.size() <= 40 &&
+      data.selectedEnergyColor is string && data.selectedEnergyColor.size() >= 1 && data.selectedEnergyColor.size() <= 40 &&
+      data.selectedArena is string && data.selectedArena.size() >= 1 && data.selectedArena.size() <= 40 &&
+      (!('arenaBest' in data) || isValidArenaBest(data.arenaBest));
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'tesseractColorId', 'energyColorId',
+        'accountLevel', 'totalXp', 'totalKills', 'totalPlayTimeSec',
+        'totalRuns', 'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'tesseractColorId', 'energyColorId',
+        'accountLevel', 'totalXp', 'totalKills', 'totalPlayTimeSec',
+        'totalRuns', 'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses', 'arenaBest',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+      data.tesseractColorId is string && data.tesseractColorId.size() >= 1 && data.tesseractColorId.size() <= 40 &&
+      data.energyColorId is string && data.energyColorId.size() <= 40 && data.energyColorId.size() >= 1 &&
+      isNonNegNumber(data.accountLevel, 100) && data.accountLevel >= 1 &&
+      isNonNegNumber(data.totalXp, 10000000000) &&
+      isNonNegNumber(data.totalKills, 1000000000) &&
+      isNonNegNumber(data.totalPlayTimeSec, 1000000000) &&
+      isNonNegNumber(data.totalRuns, 10000000) &&
+      isNonNegNumber(data.bestTimeSec, 86400) &&
+      isNonNegNumber(data.bestKills, 10000000) &&
+      isNonNegNumber(data.bestLevel, 1000) &&
+      isNonNegNumber(data.bestBosses, 10000) &&
+      (!('arenaBest' in data) || isValidArenaBest(data.arenaBest));
+    }
+
+    function isValidRoom(data, roomId) {
+      return data.keys().hasAll([
+        'roomId', 'hostUid', 'hostName', 'visibility', 'arenaId', 'dimensionWord',
+        'status', 'playerCount', 'maxPlayers', 'seed', 'twChannelId',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'roomId', 'hostUid', 'hostName', 'visibility', 'arenaId', 'dimensionWord',
+        'status', 'playerCount', 'maxPlayers', 'seed', 'twChannelId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.roomId == roomId &&
+      isValidRoomCode(data.roomId) &&
+      data.hostUid == request.auth.uid &&
+      data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 24 &&
+      data.visibility in ['public', 'private'] &&
+      data.arenaId is string && data.arenaId.size() >= 1 && data.arenaId.size() <= 40 &&
+      data.dimensionWord is string && data.dimensionWord.size() >= 1 && data.dimensionWord.size() <= 32 &&
+      data.status in ['open', 'in_game', 'closed'] &&
+      data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 9 &&
+      data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 9 &&
+      data.playerCount <= data.maxPlayers &&
+      data.seed is int && data.seed >= 0 && data.seed <= 2147483647 &&
+      data.twChannelId is string && data.twChannelId.size() >= 10 && data.twChannelId.size() <= 40;
+    }
+
+    function isValidRoomMember(data, roomId, userId) {
+      return data.keys().hasAll([
+        'uid', 'roomId', 'pseudo', 'slot', 'tesseractColorId', 'energyColorId',
+        'ready', 'joinedAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'roomId', 'pseudo', 'slot', 'tesseractColorId', 'energyColorId',
+        'ready', 'joinedAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      data.roomId == roomId &&
+      isValidRoomCode(data.roomId) &&
+      data.pseudo is string && data.pseudo.size() >= 2 && data.pseudo.size() <= 18 &&
+      data.slot is int && data.slot >= 1 && data.slot <= 9 &&
+      data.tesseractColorId is string && data.tesseractColorId.size() >= 1 && data.tesseractColorId.size() <= 40 &&
+      data.energyColorId is string && data.energyColorId.size() >= 1 && data.energyColorId.size() <= 40 &&
+      data.ready is bool;
+    }
+
+    function isRoomJoinable(roomId, slot) {
+      return exists(/databases/$(database)/documents/rooms_v2/$(roomId))
+        && get(/databases/$(database)/documents/rooms_v2/$(roomId)).data.status != 'closed'
+        && slot <= get(/databases/$(database)/documents/rooms_v2/$(roomId)).data.maxPlayers;
+    }
+
+    function canThrottleWrite(prevUpdatedAt, minSeconds) {
+      return !(prevUpdatedAt is timestamp)
+        || request.time >= prevUpdatedAt + duration.value(minSeconds, 's');
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users_v3/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidUserProfile(request.resource.data, userId)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidUserProfile(request.resource.data, userId)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
+                    && canThrottleWrite(resource.data.updatedAt, 3)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'email', 'displayName', 'totalXp', 'level',
+                      'totalKills', 'totalPlayTimeSec', 'totalRuns',
+                      'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+                      'selectedTesseractColor', 'selectedTesseractMaterial',
+                      'selectedEnergyColor', 'selectedArena', 'arenaBest', 'updatedAt'
+                    ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /leaderboard_v3/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 50;
+      allow create: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidLeaderboardEntry(request.resource.data, userId)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidLeaderboardEntry(request.resource.data, userId)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
+                    && canThrottleWrite(resource.data.updatedAt, 3)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'displayName', 'tesseractColorId', 'energyColorId',
+                      'accountLevel', 'totalXp', 'totalKills', 'totalPlayTimeSec',
+                      'totalRuns', 'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+                      'arenaBest', 'updatedAt'
+                    ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /users_v2/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidUserProfile(request.resource.data, userId)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidUserProfile(request.resource.data, userId)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
+                    && canThrottleWrite(resource.data.updatedAt, 3)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'email', 'displayName', 'totalXp', 'level',
+                      'totalKills', 'totalPlayTimeSec', 'totalRuns',
+                      'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+                      'selectedTesseractColor', 'selectedTesseractMaterial',
+                      'selectedEnergyColor', 'selectedArena', 'arenaBest', 'updatedAt'
+                    ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /leaderboard_v2/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 50;
+      allow create: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidLeaderboardEntry(request.resource.data, userId)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+                    && isAuthenticatedAccount()
+                    && isValidId(userId)
+                    && isValidLeaderboardEntry(request.resource.data, userId)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
+                    && canThrottleWrite(resource.data.updatedAt, 3)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'displayName', 'tesseractColorId', 'energyColorId',
+                      'accountLevel', 'totalXp', 'totalKills', 'totalPlayTimeSec',
+                      'totalRuns', 'bestTimeSec', 'bestKills', 'bestLevel', 'bestBosses',
+                      'arenaBest', 'updatedAt'
+                    ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /rooms_v2/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn()
+                  && request.query.limit <= 20
+                  && resource.data.visibility == 'public';
+      allow create: if isSignedIn()
+                    && isAuthenticatedAccount()
+                    && isValidRoomCode(roomId)
+                    && isValidRoom(request.resource.data, roomId)
+                    && request.resource.data.status == 'open'
+                    && request.resource.data.playerCount == 1
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if isSignedIn()
+                    && isAuthenticatedAccount()
+                    && isValidRoomCode(roomId)
+                    && resource.data.hostUid == request.auth.uid
+                    && resource.data.status != 'closed'
+                    && isValidRoom(request.resource.data, roomId)
+                    && request.resource.data.roomId == resource.data.roomId
+                    && request.resource.data.hostUid == resource.data.hostUid
+                    && request.resource.data.twChannelId == resource.data.twChannelId
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'hostName', 'visibility', 'arenaId', 'dimensionWord',
+                      'status', 'playerCount', 'maxPlayers', 'seed', 'updatedAt'
+                    ]);
+      allow delete: if isSignedIn()
+                    && isValidRoomCode(roomId)
+                    && resource.data.hostUid == request.auth.uid;
+
+      match /members/{userId} {
+        allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(userId);
+        allow list: if isSignedIn()
+                    && isValidRoomCode(roomId)
+                    && request.query.limit <= 9
+                    && resource.data.roomId == roomId;
+        allow create: if isOwner(userId)
+                      && isAuthenticatedAccount()
+                      && isValidRoomCode(roomId)
+                      && isValidId(userId)
+                      && isValidRoomMember(request.resource.data, roomId, userId)
+                      && request.resource.data.joinedAt == request.time
+                      && request.resource.data.updatedAt == request.time
+                      && isRoomJoinable(roomId, request.resource.data.slot);
+        allow update: if isOwner(userId)
+                      && isAuthenticatedAccount()
+                      && isValidRoomCode(roomId)
+                      && isValidId(userId)
+                      && isValidRoomMember(request.resource.data, roomId, userId)
+                      && request.resource.data.uid == resource.data.uid
+                      && request.resource.data.roomId == resource.data.roomId
+                      && request.resource.data.joinedAt == resource.data.joinedAt
+                      && request.resource.data.updatedAt == request.time
+                      && isRoomJoinable(roomId, request.resource.data.slot)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                        'pseudo', 'slot', 'tesseractColorId', 'energyColorId', 'ready', 'updatedAt'
+                      ]);
+        allow delete: if isValidRoomCode(roomId)
+                      && isValidId(userId)
+                      && (
+                        isOwner(userId) ||
+                        (
+                          isSignedIn() &&
+                          exists(/databases/$(database)/documents/rooms_v2/$(roomId)) &&
+                          get(/databases/$(database)/documents/rooms_v2/$(roomId)).data.hostUid == request.auth.uid
+                        )
+                      );
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

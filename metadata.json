@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Procédural — Directions Artistiques & Plan de Jeu",
+  "description": "Galerie visuelle interactive de 7 directions artistiques portrait mobile et simulateur de génération procédurale pour un jeu Magic Survival / Vampire Survivors-like.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
